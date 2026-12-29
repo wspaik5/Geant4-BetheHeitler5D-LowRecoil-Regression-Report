@@ -1,0 +1,154 @@
+diff -ruN geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/TestEm5.cc TestEm5/TestEm5.cc
+--- geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/TestEm5.cc	2026-12-04 21:10:26.000000000 +1300
++++ TestEm5/TestEm5.cc	2026-12-29 13:50:52.878603488 +1300
+@@ -33,34 +33,24 @@
+ #include "G4RunManagerFactory.hh"
+ #include "G4SteppingVerbose.hh"
+ #include "G4Types.hh"
+-#include "G4UIExecutive.hh"
+ #include "G4UImanager.hh"
+-#include "G4VisExecutive.hh"
+ #include "Randomize.hh"
+ 
+ //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+ 
+ int main(int argc, char** argv)
+ {
+-  // detect interactive mode (if no arguments) and define UI session
+-  G4UIExecutive* ui = nullptr;
+-  if (argc == 1) ui = new G4UIExecutive(argc, argv);
++  if(argc!=3)return 2;
++  G4Random::setTheSeed(std::stol(argv[2]));
++  G4cout<<"seed "<<argv[2]<<" "<<G4Random::getTheEngine()->name()<<G4endl;
+ 
+   // Use SteppingVerbose with Unit
+   G4int precision = 4;
+   G4SteppingVerbose::UseBestUnit(precision);
+ 
+   // Creating run manager
+-  auto* runManager = G4RunManagerFactory::CreateRunManager();
++  auto* runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::Serial);
+ 
+-  if (argc == 3)
+-  {
+-    G4int nThreads = G4UIcommand::ConvertToInt(argv[2]);
+-    runManager->SetNumberOfThreads(nThreads);
+-
+-    G4cout << "===== TestEm5 is started with " << runManager->GetNumberOfThreads()
+-           << " threads =====" << G4endl;
+-  }
+   // set mandatory initialization classes
+   DetectorConstruction* detector = new DetectorConstruction;
+   runManager->SetUserInitialization(detector);
+@@ -69,31 +59,9 @@
+   // set user action classes
+   runManager->SetUserInitialization(new ActionInitialization(detector));
+ 
+-  // initialize visualization
+-  G4VisManager* visManager = nullptr;
+-
+-  // get the pointer to the User Interface manager
+-  G4UImanager* UImanager = G4UImanager::GetUIpointer();
+-
+-  if (ui)
+-  {
+-    // interactive mode
+-    visManager = new G4VisExecutive;
+-    visManager->Initialize();
+-    ui->SessionStart();
+-    delete ui;
+-  }
+-  else
+-  {
+-    // batch mode
+-    G4String command = "/control/execute ";
+-    G4String fileName = argv[1];
+-    UImanager->ApplyCommand(command + fileName);
+-  }
+-
+-  // job termination
+-  delete visManager;
++  auto status=G4UImanager::GetUIpointer()->ApplyCommand(G4String("/control/execute ")+argv[1]);
+   delete runManager;
++  return status?1:0;
+ }
+ 
+ //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+diff -ruN geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/include/Record.hh TestEm5/include/Record.hh
+--- geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/include/Record.hh	1970-01-01 12:00:00.000000000 +1200
++++ TestEm5/include/Record.hh	2026-12-29 13:50:52.896761416 +1300
+@@ -0,0 +1,55 @@
++#include "G4RunManager.hh"
++#include "G4EmParameters.hh"
++#include "G4VEmProcess.hh"
++#include "G4GammaGeneralProcess.hh"
++#include "G4Electron.hh"
++#include "G4Positron.hh"
++#include <charconv>
++#include <fstream>
++static void record(const G4Step* step) {
++ using namespace std;
++ if(step->GetTrack()->GetTrackID()!=1)return;
++ auto proc=step->GetPostStepPoint()->GetProcessDefinedStep();
++ if(auto gen=dynamic_cast<const G4GammaGeneralProcess*>(proc))proc=gen->GetSelectedProcess();
++ if(!proc||proc->GetProcessName()!="conv")return;
++ auto emproc=dynamic_cast<const G4VEmProcess*>(proc);
++ if(!emproc||!emproc->GetCurrentModel())abort();
++ auto m=emproc->GetCurrentModel();
++ auto pre=step->GetPreStepPoint(); auto k=pre->GetMomentum();
++ auto name=pre->GetMaterial()->GetName();
++ auto e=pre->GetTotalEnergy();
++ if(k.x()<=0||k.y()!=0||k.z()!=0||pre->GetPolarization().mag2()!=0)abort();
++ int i=G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
++ static ofstream f(getenv("CSV"));
++ if(f.tellp()==0){
++ G4cout<<"ACTUAL "<<name<<" "<<m->GetName()<<" range_MeV "<<m->LowEnergyLimit()<<" "<<m->HighEnergyLimit()<<" polarization "<<pre->GetPolarization()<<G4endl;
++ G4EmParameters::Instance()->Dump();
++ f<<"Geant4_version,material,E_MeV,model,type,event_id,ep_px,ep_py,ep_pz,ep_E,em_px,em_py,em_pz,em_E,r_px,r_py,r_pz,r_E,r_T,qx,qy,qz,q,qT,dE,theta,thetaE,mass,xplus,qLD,qLD_minus_q\n";
++ }
++ string prefix=string("11.5.0,")+string(name)+","+to_string(int(e))+","+m->GetName()+",";
++ char line[4096];
++ const G4DynamicParticle *ep=nullptr,*em=nullptr,*r=nullptr;
++ for(auto t:*step->GetSecondaryInCurrentStep()){
++  auto d=t->GetDynamicParticle();
++  if(d->GetDefinition()==G4Positron::Positron())ep=d;
++  else if(d->GetDefinition()==G4Electron::Electron()&&!em)em=d;
++  else if(d->GetDefinition()==G4Electron::Electron()||d->GetDefinition()->GetParticleType()=="nucleus")r=d;
++ }
++ if(!ep||!em)abort();
++  bool trip=r&&r->GetDefinition()==G4Electron::Electron();
++  auto a=ep->GetMomentum(),b=em->GetMomentum(),qv=k-a-b;
++  double q=qv.mag(),theta=atan2(a.cross(b).mag(),a.dot(b)),p=a.mag(),u=b.mag(),m2=pow(em->GetMass(),2);
++  long double x=(long double)k.x()-(long double)a.x()-b.x(),y=-(long double)a.y()-b.y(),z=(long double)k.z()-a.z()-b.z(),ql=sqrtl(x*x+y*y+z*z);
++  double mass=sqrt(2*m2+2*m2*(p*p+u*u+m2)/(hypot(p,sqrt(m2))*hypot(u,sqrt(m2))+p*u)+4*p*u*pow(sin(theta/2),2));
++  f<<prefix<<(trip?"triplet,":"nuclear,")<<i;
++  char* c=line;
++  auto put=[&](double val){*c++=',';c=to_chars(c,line+4096,val,chars_format::general,17).ptr;};
++  for(auto d:{ep,em,r}){
++    if(d){auto h=d->GetMomentum();put(h.x());put(h.y());put(h.z());put(d->GetTotalEnergy());}
++    else for(int l=0;l<4;l++)*c++=',';
++  }
++  double t=r?r->GetKineticEnergy():0;
++  if(r)put(t);else *c++=',';
++  for(double val:{qv.x(),qv.y(),qv.z(),q,hypot(qv.y(),qv.z()),e-ep->GetTotalEnergy()-em->GetTotalEnergy()-t,theta,e*theta,mass,ep->GetTotalEnergy()/e})put(val);
++  *c++=',';c=to_chars(c,line+4096,ql,chars_format::general,21).ptr;put(ql-q);*c++='\n';f.write(line,c-line);
++ if(!f)abort(); }
+diff -ruN geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/src/SteppingAction.cc TestEm5/src/SteppingAction.cc
+--- geant4-v11.5.0/examples/extended/electromagnetic/TestEm5/src/SteppingAction.cc	2026-12-04 21:10:26.000000000 +1300
++++ TestEm5/src/SteppingAction.cc	2026-12-29 13:50:52.899966468 +1300
+@@ -34,6 +34,7 @@
+ #include "RunAction.hh"
+ 
+ #include "G4Step.hh"
++#include "Record.hh"
+ 
+ //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+ 
+@@ -48,6 +49,7 @@
+   if (aStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume() != fDetector->GetAbsorber())
+     return;
+ 
++  record(aStep);
+   fEventAction->AddEnergy(aStep->GetTotalEnergyDeposit());
+ 
+   G4double charge = aStep->GetTrack()->GetDefinition()->GetPDGCharge();

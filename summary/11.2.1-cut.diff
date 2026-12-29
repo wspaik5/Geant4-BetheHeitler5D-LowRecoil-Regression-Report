@@ -1,0 +1,11 @@
+--- E/work/11.2.1.cc	2026-12-29 14:08:44.427161871 +1300
++++ E/work/11.2.1-cut.cc	2026-12-29 14:09:21.285330493 +1300
+@@ -402,7 +402,7 @@
+     const G4double X1 =
+       G4Exp(G4Log(rndmv6[0])/(correctionIndex + 1.0));
+ 
+-    const G4double x0       = G4Exp(xl1 + (xu1 - xl1)*rndmv6[1]);
++    const G4double zz = xl1 + (xu1 - xl1)*rndmv6[1]; const G4double x0 = zz > -20.0 ? G4Exp(zz) : 0.0;
+     const G4double dum0     = 1./(1.+x0);
+     const G4double cosTheta = (x0-1.)*dum0;
+     const G4double sinTheta = std::sqrt(4.*x0)*dum0;

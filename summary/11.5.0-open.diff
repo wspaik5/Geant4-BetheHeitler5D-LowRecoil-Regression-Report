@@ -1,0 +1,11 @@
+--- E/work/11.5.0.cc	2026-12-29 14:09:21.281426365 +1300
++++ E/work/11.5.0-open.cc	2026-12-29 14:09:21.283438610 +1300
+@@ -410,7 +410,7 @@
+     z0 = (rndmv6[0] > logLowLim) ? G4Log(rndmv6[0]) * corrFac : expLowLim;
+     G4double X1 = (z0 > expLowLim) ? G4Exp(z0) : 0.0;
+     z1 = xl1 + (xu1 - xl1) * rndmv6[1];
+-    if (z1 > expLowLim)
++    if (z1 > -80.0)
+     {
+       x0 = G4Exp(z1);
+       dum0 = 1.0 / (1.0 + x0);
