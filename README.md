@@ -51,7 +51,7 @@ Reproduction requires the complete Zenodo archive, including the `data/` directo
   - `make_figure.py`: Figure 1
   - `generate_report_pdf.py`: builds the PDF
 - `summary/`: summary CSVs and the source diffs
-- - `driver/`: C++ direct-sampling driver and run scripts (copies of `data/G4-4e`, with their own SHA256SUMS)
+-  `driver/`: C++ direct-sampling driver and run scripts (copies of `data/G4-4e`, with their own SHA256SUMS)
 - `LICENSE-MIT`: licence for the scripts
 
 The full archive on Zenodo also contains:
