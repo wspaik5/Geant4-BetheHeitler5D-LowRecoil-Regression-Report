@@ -1,0 +1,9 @@
+11.5.0 https://conda.anaconda.org/conda-forge/linux-64/geant4-11.5.0-noqt_b34af3c_0.conda ab4192d7d67a2c9863ba3bc9b4b75bc0ecf809c1201981c509bd0f0e1b4b943b
+11.5.0 https://conda.anaconda.org/conda-forge/linux-64/clhep-2.4.7.2-hee9eb32_2.conda ab015ee592406922d2fcf1677d7346ab38e63aad68cf58f5ef5eb75cd0c7e550
+11.2.2 https://conda.anaconda.org/conda-forge/linux-64/geant4-11.2.2-py310hc61a4ab_4.conda 15a6707c8ee66a70f5b4113f238f6171f52443ce4cc42efdc10df84addf1d6de
+11.2.2 https://conda.anaconda.org/conda-forge/linux-64/clhep-2.4.6.2-h27087fc_0.conda 46a411d3e33f43c2f0b0aa227645fd4e00dd1859a561fbea7d8410b8fb7b3155
+common https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-15.3.0-h934c35e_10.conda 448a93957c2ed3c801ce64de3e865c03d4b2630f36fa7bf4db2b774c250968b0
+11.0.3 https://conda.anaconda.org/conda-forge/linux-64/geant4-11.0.3-py38h6c60ae6_0.tar.bz2 e1b10c2bdf380fe175ad5338ae895523d276811978688810f7ba54198ee91890
+11.0.3 https://conda.anaconda.org/conda-forge/linux-64/clhep-2.4.5.1-h27087fc_0.tar.bz2 dc0ae30cf605556cc8b8bfb065043d85ac349c09c8c637d3b0b02a4f71d3f267
+11.1.3 https://conda.anaconda.org/conda-forge/linux-64/geant4-11.1.3-py310h53ee81f_6.conda 42597d6783e80c48f79eb2fe0bec78ed45a8aa3e769e8a65b5a60dc8f14bc007
+11.1.3 https://conda.anaconda.org/conda-forge/linux-64/clhep-2.4.6.2-h27087fc_0.conda 46a411d3e33f43c2f0b0aa227645fd4e00dd1859a561fbea7d8410b8fb7b3155
