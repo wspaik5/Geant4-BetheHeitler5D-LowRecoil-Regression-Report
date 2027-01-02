@@ -39,7 +39,7 @@ Full details, the energy dependence (100 MeV–100 GeV, 10.7.p04 vs 11.2.2/11.5.
 
 ## Contents of this repository
 
-Reproduction requires the complete Zenodo archive, including the `data/` directory. This GitHub repository contains the report, the verification scripts and the summary files only. Download and extract the full Zenodo archive before running the verification scripts.
+Reproduction requires the complete Zenodo archive, including the `data/` directory. This GitHub repository contains the report, the verification scripts, the summary files and a copy of the C++ driver only. Download and extract the full Zenodo archive before running the verification scripts.
 
 
 - `Geant4_G4BetheHeitler5DModel_..._v1.0_2026-12-29.pdf`: the report
